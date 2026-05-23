@@ -15,10 +15,60 @@ export const Image = <T extends ImageExtended>({
   index,
   onSelect,
   onClick,
-}: ImageProps<T>): JSX.Element => {
+  thumbnailBackground,
+}: ImageProps<T> & { thumbnailBackground?: string }): JSX.Element => {
   const styleContext = { item };
 
   const [hover, setHover] = useState(false);
+
+  // If item has sub-images, render them in a tiled layout
+  if (item.images && item.images.length > 0) {
+    const subImages = item.images;
+    const isTwoByTwo = subImages.length === 4;
+    const isOneByTwo = subImages.length === 2 && item.width > item.height; // Horizontal split
+    const isTwoByOne = subImages.length === 2 && item.width < item.height; // Vertical split
+
+    // Simple flex/grid layout for tiles
+    return (
+      <div
+        className="ReactGridGallery_tile"
+        style={styles.galleryItem({ margin, thumbnailBackground })}
+      >
+        <div
+          style={{
+            ...getStyle(tileViewportStyle, styles.tileViewport, styleContext),
+            display: "flex",
+            flexWrap: "wrap",
+            width: item.viewportWidth,
+            height: item.scaledHeight,
+          }}
+        >
+          {subImages.map((subItem, i) => (
+            <div
+              key={i}
+              style={{
+                width: isTwoByOne ? "100%" : "50%",
+                height: isOneByTwo ? "100%" : "50%",
+                backgroundImage: `url(${subItem.src})`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+                boxSizing: "border-box",
+                borderRight:
+                  (isTwoByTwo && i % 2 === 0) || (isOneByTwo && i === 0)
+                    ? "2px solid transparent"
+                    : "none",
+                borderBottom:
+                  (isTwoByTwo && i < 2) || (isTwoByOne && i === 0)
+                    ? "2px solid transparent"
+                    : "none",
+                backgroundClip: "content-box",
+              }}
+            />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   const thumbnailProps = {
     key: index,
@@ -33,11 +83,11 @@ export const Image = <T extends ImageExtended>({
     if (!isSelectable) {
       return;
     }
-    onSelect(index, event);
+    onSelect(index, item, event);
   };
 
   const handleViewportClick = (event: MouseEvent<HTMLElement>) => {
-    onClick(index, event);
+    onClick(index, item, event);
   };
 
   const thumbnailImageProps = {
@@ -58,7 +108,7 @@ export const Image = <T extends ImageExtended>({
       data-testid="grid-gallery-item"
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
-      style={styles.galleryItem({ margin })}
+      style={styles.galleryItem({ margin, thumbnailBackground })}
     >
       <div
         className="ReactGridGallery_tile-icon-bar"
@@ -121,6 +171,22 @@ export const Image = <T extends ImageExtended>({
           <img {...thumbnailProps} />
         )}
       </div>
+
+      {item.viewportOverlay && (
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            width: "100%",
+            height: "100%",
+            pointerEvents: "none",
+          }}
+        >
+          {item.viewportOverlay}
+        </div>
+      )}
+
       {item.thumbnailCaption && (
         <div
           className="ReactGridGallery_tile-description"

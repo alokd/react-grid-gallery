@@ -8,6 +8,12 @@ export interface ImageTag {
   key?: Key;
 }
 
+export interface GallerySection<T extends Image = Image> {
+  header?: ReactNode;
+  footer?: ReactNode;
+  images: T[];
+}
+
 export interface Image {
   key?: Key;
   src: string;
@@ -21,6 +27,8 @@ export interface Image {
   customOverlay?: ReactNode;
   thumbnailCaption?: ReactNode;
   orientation?: number;
+  images?: Image[];
+  viewportOverlay?: ReactNode;
 }
 
 export type ImageExtended<T extends Image = Image> = T & {
@@ -62,8 +70,8 @@ export interface ImageProps<T extends ImageExtended = ImageExtended> {
   index: number;
   margin: number;
   isSelectable: boolean;
-  onClick: (index: number, event: MouseEvent<HTMLElement>) => void;
-  onSelect: (index: number, event: MouseEvent<HTMLElement>) => void;
+  onClick: (index: number, item: T, event: MouseEvent<HTMLElement>) => void;
+  onSelect: (index: number, item: T, event: MouseEvent<HTMLElement>) => void;
   tileViewportStyle: StyleProp<T>;
   thumbnailStyle: StyleProp<T>;
   tagStyle: StyleProp<T>;
@@ -98,6 +106,8 @@ export interface GalleryProps<T extends Image = Image> {
   thumbnailStyle?: StyleProp<T>;
   tagStyle?: StyleProp<T>;
   thumbnailImageComponent?: ComponentType<ThumbnailImageProps>;
+  sections?: GallerySection<T>[];
+  thumbnailBackground?: string;
 }
 
 export interface CheckButtonProps {

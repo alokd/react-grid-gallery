@@ -5,14 +5,14 @@
   "types": "dist/react-grid-gallery.d.ts",
   "main": "dist/react-grid-gallery.cjs.js",
   "module": "dist/react-grid-gallery.esm.js",
-  "browser": "dist/react-grid-gallery.umd.js",
+  "browser": "dist/react-grid-gallery.esm.js",
   "files": [
     "dist",
     "src"
   ],
   "exports": {
     "types": "./dist/react-grid-gallery.d.ts",
-    "browser": "./dist/react-grid-gallery.umd.js",
+    "browser": "./dist/react-grid-gallery.esm.js",
     "import": "./dist/react-grid-gallery.esm.js",
     "require": "./dist/react-grid-gallery.cjs.js"
   },

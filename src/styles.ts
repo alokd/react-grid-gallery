@@ -111,11 +111,17 @@ export const customOverlay = ({
   width: "100%",
 });
 
-export const galleryItem = ({ margin }: { margin: number }): CSSProperties => ({
+export const galleryItem = ({
+  margin,
+  thumbnailBackground,
+}: {
+  margin: number;
+  thumbnailBackground?: string;
+}): CSSProperties => ({
   margin,
   WebkitUserSelect: "none",
   position: "relative",
-  background: "#eee",
+  background: thumbnailBackground || "#eee",
   padding: "0px",
 });
 

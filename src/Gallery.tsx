@@ -7,41 +7,42 @@ import * as styles from "./styles";
 
 export const Gallery = <T extends ImageInterface>({
   images,
+  sections,
   id = "ReactGridGallery",
   enableImageSelection = true,
-  onSelect = () => {},
+  onSelect = () => { },
   rowHeight = 180,
   maxRows,
   margin = 2,
   defaultContainerWidth = 0,
-  onClick = () => {},
+  onClick = () => { },
   tileViewportStyle,
   thumbnailStyle,
   tagStyle,
   thumbnailImageComponent,
+  thumbnailBackground,
 }: GalleryProps<T>): JSX.Element => {
   const { containerRef, containerWidth } = useContainerWidth(
     defaultContainerWidth
   );
 
-  const thumbnails = buildLayoutFlat<T>(images, {
-    containerWidth,
-    maxRows,
-    rowHeight,
-    margin,
-  });
-
-  const handleSelect = (index: number, event: MouseEvent<HTMLElement>) => {
+  const handleSelect = (index: number, item: any, event: MouseEvent<HTMLElement>) => {
     event.preventDefault();
-    onSelect(index, images[index], event);
+    onSelect(index, item, event);
   };
 
-  const handleClick = (index: number, event: MouseEvent<HTMLElement>) => {
-    onClick(index, images[index], event);
+  const handleClick = (index: number, item: any, event: MouseEvent<HTMLElement>) => {
+    onClick(index, item, event);
   };
 
-  return (
-    <div id={id} className="ReactGridGallery" ref={containerRef}>
+  const renderImages = (imagesToRender: T[]) => {
+    const thumbnails = buildLayoutFlat<T>(imagesToRender, {
+      containerWidth,
+      maxRows,
+      rowHeight,
+      margin,
+    });
+    return (
       <div style={styles.gallery}>
         {thumbnails.map((item, index) => (
           <Image
@@ -57,9 +58,30 @@ export const Gallery = <T extends ImageInterface>({
             tileViewportStyle={tileViewportStyle}
             thumbnailStyle={thumbnailStyle}
             thumbnailImageComponent={thumbnailImageComponent}
+            thumbnailBackground={thumbnailBackground}
           />
         ))}
       </div>
+    );
+  };
+
+  if (sections) {
+    return (
+      <div id={id} className="ReactGridGallery" ref={containerRef}>
+        {sections.map((section, index) => (
+          <div key={index}>
+            {section.header}
+            {renderImages(section.images)}
+            {section.footer}
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div id={id} className="ReactGridGallery" ref={containerRef}>
+      {renderImages(images)}
     </div>
   );
 };
